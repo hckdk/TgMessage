@@ -30,14 +30,17 @@ class Bot {
     }
 
     encryption(chat_id) {
-        const text = this.key + chat_id;
-        return Buffer.from(text).toString('base64');
+        const bytes = new TextEncoder().encode(this.key + chat_id);
+        let binary = '';
+        bytes.forEach(b => binary += String.fromCharCode(b));
+        return btoa(binary);
     }
 
     decryption(text) {
-        const decoded = Buffer.from(text, 'base64').toString('ascii');
-        return decoded.substring(this.key.length);
+        const binary = atob(text);
+        const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes).substring(this.key.length);
     }
 }
 
-export default Bot; 
+export default Bot;
